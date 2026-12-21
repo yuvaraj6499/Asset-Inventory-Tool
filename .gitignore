@@ -1,0 +1,6 @@
+Results/
+.runtime/
+*.log
+*.csv
+*.xls
+*.tmp
