@@ -1,0 +1,18 @@
+{
+  "modules": [
+    { "id": "applications", "displayName": "Application inventory", "description": "Selected applications, versions, publishers, and install dates.", "enabled": true },
+    { "id": "operatingSystem", "displayName": "Windows operating system", "description": "Edition, version, build, architecture, install date, and uptime.", "enabled": true },
+    { "id": "windowsUpdates", "displayName": "Windows updates", "description": "Update history and pending-restart indicators.", "enabled": true },
+    { "id": "hardware", "displayName": "CPU and memory", "description": "Processor, CPU utilization, core count, and RAM utilization.", "enabled": true },
+    { "id": "storage", "displayName": "Disks and partitions", "description": "Physical disks, logical partitions, capacity, and free space.", "enabled": true },
+    { "id": "network", "displayName": "Network", "description": "IP configuration, MAC address, DNS, gateway, and domain.", "enabled": true },
+    { "id": "services", "displayName": "Windows services", "description": "Installation and running state for configured service names.", "enabled": false },
+    { "id": "security", "displayName": "Security", "description": "Antivirus, firewall, BitLocker, TPM, and Secure Boot indicators.", "enabled": false },
+    { "id": "health", "displayName": "System health", "description": "Uptime, clock synchronization, recent critical events, and pending restart.", "enabled": true }
+  ],
+  "services": [
+    { "id": "winrm", "displayName": "Windows Remote Management", "names": ["WinRM"] },
+    { "id": "manageengine", "displayName": "ManageEngine service", "names": ["UEMSAgent", "DCFAService"] },
+    { "id": "crowdstrike", "displayName": "CrowdStrike service", "names": ["CSFalconService"] }
+  ]
+}

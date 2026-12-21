@@ -1,0 +1,37 @@
+{
+  "applications": [
+    {
+      "id": "manageengine-uems",
+      "displayName": "ManageEngine UEMS Agent",
+      "enabled": true,
+      "matchType": "contains",
+      "names": [
+        "ManageEngine UEMS",
+        "ManageEngine Endpoint Central"
+      ],
+      "publishers": []
+    },
+    {
+      "id": "crowdstrike-falcon",
+      "displayName": "CrowdStrike Windows Sensor",
+      "enabled": true,
+      "matchType": "contains",
+      "names": [
+        "CrowdStrike Windows Sensor",
+        "CrowdStrike Falcon Sensor"
+      ],
+      "publishers": []
+    },
+    {
+      "id": "acc-agent",
+      "displayName": "Agent Client Collector",
+      "enabled": true,
+      "matchType": "contains",
+      "names": [
+        "Agent Client Collector",
+        "ACC Agent"
+      ],
+      "publishers": []
+    }
+  ]
+}

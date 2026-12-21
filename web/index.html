@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Windows IT Inventory Tool</title>
+    <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <div>
+            <p class="eyebrow">Agentless inventory</p>
+            <h1>Windows IT Inventory</h1>
+        </div>
+        <div class="local-badge"><span></span> Local backend</div>
+    </header>
+
+    <nav class="steps" aria-label="Tool workflow">
+        <button class="step active" data-page="computers">1. Computers</button>
+        <button class="step" data-page="configure">2. Configure</button>
+        <button class="step" data-page="scan">3. Scan</button>
+        <button class="step" data-page="reports">4. Reports</button>
+    </nav>
+
+    <main>
+        <section class="page active" id="computers-page">
+            <div class="section-heading">
+                <div>
+                    <p class="kicker">Targets</p>
+                    <h2>Select computers</h2>
+                    <p>Import a text file or enter one computer name per line. Only these targets will be checked.</p>
+                </div>
+                <div class="counter"><strong id="computerCount">0</strong><span>computers</span></div>
+            </div>
+
+            <div class="grid two">
+                <article class="card">
+                    <h3>Import Computers.txt</h3>
+                    <label class="drop-zone" for="computerFile">
+                        <input id="computerFile" type="file" accept=".txt,text/plain">
+                        <strong>Choose a text file</strong>
+                        <span>Blank lines and duplicate names are removed.</span>
+                    </label>
+                </article>
+                <article class="card">
+                    <h3>Enter or paste names</h3>
+                    <textarea id="computerInput" rows="12" placeholder="CLIENT01&#10;CLIENT02&#10;server01.example.local"></textarea>
+                    <div class="inline-note" id="computerMessage">No computers selected.</div>
+                </article>
+            </div>
+            <div class="actions">
+                <button class="secondary" id="clearComputers">Clear</button>
+                <button class="primary" data-next="configure">Continue to configuration</button>
+            </div>
+        </section>
+
+        <section class="page" id="configure-page">
+            <div class="section-heading">
+                <div>
+                    <p class="kicker">Inventory modules</p>
+                    <h2>Configure inventory checks</h2>
+                    <p>Choose independent modules from JSON configuration. Module failures do not stop other checks.</p>
+                </div>
+            </div>
+
+            <article class="card">
+                <div class="card-toolbar">
+                    <h3>Inventory modules</h3>
+                    <div class="button-row">
+                        <button class="text-button" id="selectAllModules">Select all</button>
+                        <button class="text-button" id="clearAllModules">Clear all</button>
+                    </div>
+                </div>
+                <div class="application-list" id="moduleList">
+                    <div class="empty-state">Loading module definitions…</div>
+                </div>
+                <div id="serviceSelection" class="service-selection"></div>
+            </article>
+
+            <article class="card">
+                <div class="card-toolbar">
+                    <h3>Applications</h3>
+                    <div class="button-row">
+                        <button class="text-button" id="selectAllApplications">Select all</button>
+                        <button class="text-button" id="clearAllApplications">Clear all</button>
+                    </div>
+                </div>
+                <div class="application-list" id="applicationList">
+                    <div class="empty-state">Loading application definitions…</div>
+                </div>
+            </article>
+
+            <div class="grid two">
+                <article class="card">
+                    <h3>Custom application</h3>
+                    <label>Display name<input id="customName" type="text" placeholder="Exact UI label"></label>
+                    <label>Search text<input id="customSearch" type="text" placeholder="Defaults to display name"></label>
+                    <label>Publisher contains <span class="optional">(optional)</span><input id="customPublisher" type="text" placeholder="Vendor name"></label>
+                    <label>Match rule
+                        <select id="customMatchType">
+                            <option value="contains">Contains</option>
+                            <option value="exact">Exact match</option>
+                            <option value="regex">Regular expression</option>
+                        </select>
+                    </label>
+                    <button class="secondary" id="addCustomApplication">Add custom application</button>
+                </article>
+                <article class="card muted-card">
+                    <h3>Complete inventory</h3>
+                    <label class="check-row">
+                        <input id="allInstalled" type="checkbox">
+                        <span><strong>All installed applications</strong><small>Returns every discoverable uninstall-registry entry.</small></span>
+                    </label>
+                    <label class="check-row">
+                        <input id="findSimilar" type="checkbox">
+                        <span><strong>Find similar application names</strong><small>When an exact configured name is absent, list close matches for review.</small></span>
+                    </label>
+                    <p class="info-box">All checks are read-only. Select only modules and services required for the current inventory job.</p>
+                </article>
+            </div>
+            <div class="actions">
+                <button class="secondary" data-back="computers">Back</button>
+                <button class="primary" data-next="scan">Review and scan</button>
+            </div>
+        </section>
+
+        <section class="page" id="scan-page">
+            <div class="section-heading">
+                <div>
+                    <p class="kicker">Remote collection</p>
+                    <h2>Run inventory scan</h2>
+                    <p>The backend uses your current Windows credentials and approved WinRM permissions.</p>
+                </div>
+            </div>
+
+            <article class="card scan-summary">
+                <div class="summary-item"><span>Targets</span><strong id="scanTargetCount">0</strong></div>
+                <div class="summary-item"><span>Modules</span><strong id="scanApplicationCount">0</strong></div>
+                <div class="summary-item"><span>Completed</span><strong id="scanCompleted">0</strong></div>
+                <div class="summary-item"><span>Failed</span><strong id="scanFailed">0</strong></div>
+                <div class="progress-track"><div id="scanProgress"></div></div>
+                <div class="scan-state" id="scanState">Ready to start.</div>
+            </article>
+
+            <div class="actions start-actions">
+                <button class="danger" id="cancelScan" disabled>Cancel scan</button>
+                <button class="primary" id="startScan">Start scan</button>
+            </div>
+            <article class="card">
+                <div class="card-toolbar">
+                    <div>
+                        <h3>Live results</h3>
+                        <span class="result-count" id="resultCount">0 results</span>
+                    </div>
+                    <div class="view-toggle" role="group" aria-label="Result grouping">
+                        <button class="active" data-group-mode="category">Category wise</button>
+                        <button data-group-mode="system">System wise</button>
+                    </div>
+                    <button class="secondary" id="clearColumnFilters">Clear filters</button>
+                </div>
+                <div class="completion-check" id="completionCheck">
+                    <div><span>Systems</span><strong id="systemCompletion">0 selected · 0 completed · 0 with errors</strong></div>
+                    <div><span>Modules</span><strong id="moduleCompletion">0 selected · 0 completed · 0 with errors</strong></div>
+                    <div class="completion-state" id="overallCompletion">Not started</div>
+                </div>
+                <div class="result-overview">
+                    <div><strong id="installedCount">0</strong><span>Installed / collected</span></div>
+                    <div class="critical"><strong id="missingCount">0</strong><span>Not installed / unavailable</span></div>
+                    <div class="warning"><strong id="warningCount">0</strong><span>Warnings / attention</span></div>
+                    <button class="secondary" id="showIssuesOnly">Show actionable issues only</button>
+                </div>
+                <div class="category-results" id="resultSections">
+                    <div class="empty-state">Start a scan to display results.</div>
+                </div>
+            </article>
+            <div class="actions">
+                <button class="secondary" data-back="configure">Back</button>
+                <button class="primary" data-next="reports">View reports</button>
+            </div>
+        </section>
+
+        <section class="page" id="reports-page">
+            <div class="section-heading">
+                <div>
+                    <p class="kicker">On demand</p>
+                    <h2>Generate report</h2>
+                    <p>Choose a completed scan and format. No report files are created during the scan.</p>
+                </div>
+            </div>
+            <article class="card report-generator">
+                <label>Completed scan
+                    <select id="reportScan"><option value="">Select a completed scan</option></select>
+                </label>
+                <label>Report format
+                    <select id="reportFormat">
+                        <option value="csv">CSV</option>
+                        <option value="xls">Excel</option>
+                        <option value="html">HTML</option>
+                    </select>
+                </label>
+                <button class="primary" id="generateReport">Generate report</button>
+            </article>
+            <article class="card">
+                <div class="card-toolbar">
+                    <h3>Generated reports</h3>
+                    <button class="secondary" id="refreshReports">Refresh</button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Scan report</th><th>Created</th><th>Total size</th><th>Downloads</th></tr></thead>
+                        <tbody id="reportRows">
+                            <tr><td colspan="4" class="empty-cell">Loading reports…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+            <div class="actions"><button class="secondary" data-back="scan">Back to scan</button></div>
+        </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="/assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8765
+  },
+  "scan": {
+    "connectionTimeoutSeconds": 30,
+    "operationTimeoutSeconds": 60,
+    "maxParallel": 8,
+    "outputDirectory": "Results"
+  }
+}
